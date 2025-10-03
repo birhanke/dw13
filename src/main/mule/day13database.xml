@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="3ad6b6aa-1343-4a2e-b91d-cfba35cc713f" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="80945734-4269-4b17-b914-feb7b93dd645" />
+	<db:config name="Database_Config1" doc:name="Database Config" doc:id="659dacf5-871d-4fe1-b9d8-34ad0e207e23" >
+		<db:my-sql-connection host="localhost" port="3306" user="root" password="1988" />
+	</db:config>
+	<db:config name="Database_Config2" doc:name="Database Config" doc:id="12d06326-e60d-4910-88b4-6938f93d66e5" >
+		<db:my-sql-connection host="localhost" port="3306" user="root" password="1988" />
+	</db:config>
+	<db:config name="Database_Config3" doc:name="Database Config" doc:id="d37cc3a6-9d61-48a6-a530-a362e3c29191" >
+		<db:my-sql-connection host="localhost" port="3306" user="root" password="1988" />
+	</db:config>
+	<flow name="day13databaseFlow" doc:id="a71d8041-53d2-4feb-ae91-236f8eb9eac5" >
+		<http:listener doc:name="Listener" doc:id="1739a220-97e1-40b8-8d8b-b5f4fbeefad4" config-ref="HTTP_Listener_config" path="/DDL"/>
+		<db:execute-ddl doc:name="Execute DDL" doc:id="082bc2ad-3c14-46b7-b966-a9abde60946b" config-ref="Database_Config">
+			<db:sql ><![CDATA[create database craftb43]]></db:sql>
+		</db:execute-ddl>
+		<ee:transform doc:name="Transform Message" doc:id="3479723b-2a9d-468a-88ae-9912cb057c7c" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"message": "successfully"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="day13databaseFlow1" doc:id="98d86cc1-2e92-436b-9b6e-ea98697c0b53" >
+		<http:listener doc:name="Listener" doc:id="7ee023e7-fb06-4c2c-a4b9-656b121fc399" config-ref="HTTP_Listener_config" path="/insert"/>
+		<db:insert doc:name="Insert" doc:id="72b13448-642c-4a99-bfc4-60d6542bb2d8" config-ref="Database_Config3">
+			<db:sql ><![CDATA[select*]]></db:sql>
+		</db:insert>
+		<ee:transform doc:name="Transform Message" doc:id="75aaf6af-74ba-429b-a9cd-c4e371306b2d" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+{
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>
